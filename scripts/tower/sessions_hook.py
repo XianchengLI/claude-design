@@ -111,7 +111,8 @@ def load():
 def save(head, rows, nl):
     t = table_path()
     t.parent.mkdir(parents=True, exist_ok=True)
-    t.write_text(nl.join(head + [r.line() for r in rows]) + nl, encoding="utf-8", newline="")
+    with open(t, "w", encoding="utf-8", newline="") as f:  # Path.write_text has no newline= before Python 3.10
+        f.write(nl.join(head + [r.line() for r in rows]) + nl)
 
 
 def transcript_age_h(sid):

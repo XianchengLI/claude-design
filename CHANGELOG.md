@@ -2,6 +2,12 @@
 
 简单版更新记录：每条写"加了什么、解决什么问题、怎么用"。
 
+## 2026-12-28 — tower kit 可以在 macOS 上装
+
+`scripts/tower/tower_init.py`：skill 链接在 macOS / Linux 上用符号链接（原来只会调 `cmd /c mklink /J`）；hook 命令在非 Windows 上写 `python3`；`unlink` 能删符号链接；`.claude/settings.local.json` 一并写进 `.git/info/exclude`（里面是本机绝对路径）。
+`tower_init.py`、`sessions_hook.py`：不再用 `Path.write_text(newline=...)`，那个参数 Python 3.10 才有，macOS 自带的 3.9 上 SESSIONS 表写不出来。
+在 macOS（Python 3.9.6）上对一个临时仓跑通了 init、doctor、登记、拦截已认领文件的写入、删行、unlink。Windows 分支没有改动，但本次没有在 Windows 上重跑。
+
 ## 2026-12-28 — CAPP 用法更新明细 + ctx_guard.py 入库
 
 `scripts/tower/CAPP-practice-2026-12.md`：kit 抽出（09-19）之后 CAPP 在 PC 上的用法变化，含十条总结、kit 与 CAPP 现状对照表、分主题明细、试过改掉的做法、给 Mac 的取用建议。CAPP 母本仓没有远端，关键规则原话摘在文中。

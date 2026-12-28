@@ -22,6 +22,8 @@ python ~/Documents/claude-design/scripts/tower/tower_init.py doctor --project <�
 python ~/Documents/claude-design/scripts/tower/tower_init.py unlink --project <项目根>   # 撤掉链接与 hook，数据文件保留
 ```
 
+Windows 用 `python`，macOS 和 Linux 用 `python3`（最低 3.9）。`init` 按系统写 hook 命令，skill 在 Windows 上挂 junction，在 macOS 和 Linux 上挂符号链接（2026-12-28 在 macOS、Python 3.9.6 上跑通 init / doctor / hook / unlink）。
+
 `init` 可以重复跑。改了本包或 tower.json 之后重跑一次，就会重新生成规则副本。具体动作：
 1. 缺 `tower.json` 就按 `templates/tower.example.json` 建（已有的不覆盖；改级别直接改文件）；
 2. 缺什么正本文件就按模板建（tasks / decisions / gotchas / inbox，L3 另加 handover / tower_log，外加 MEMORY.md）；

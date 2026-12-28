@@ -11,7 +11,8 @@ init (idempotent, safe to re-run after editing the kit or tower.json):
   3. rules                 templates/claude_md_snippet*.md rendered to <root>/.claude/tower-rules.md (regenerated),
                            imported from CLAUDE.local.md as `@./.claude/tower-rules.md`
                            (@-imports only load real repo-relative paths; ~/ or absolute paths are silently ignored)
-  4. skills                junctions <root>/.claude/skills/<name> -> claude-design/skills/tower/<name>
+  4. skills                links <root>/.claude/skills/<name> -> claude-design/skills/tower/<name>
+                           (a junction on Windows, a symlink on macOS and Linux)
                            L2: task-close, judge-bundle, judge-bundle-run   L3: + tower-in, tower-out
   5. hooks                 SessionStart / SessionEnd / PreToolUse entries merged into <root>/.claude/settings.local.json
   6. git hygiene           SESSIONS table, tower-rules copy, CLAUDE.local.md and skill junctions go to .git/info/exclude
@@ -44,6 +45,8 @@ TEMPLATE_OF = {"tasks": "tasks.md", "decisions": "decisions.md", "gotchas": "got
 RULES_REL = ".claude/tower-rules.md"
 IMPORT_LINE = "@./.claude/tower-rules.md"
 MARK = "tower" + os.sep + "sessions_hook.py"
+WINDOWS = os.name == "nt"
+PYTHON = "python" if WINDOWS else "python3"  # macOS ships no `python`
 
 
 def say(tag, msg):
@@ -52,7 +55,8 @@ def say(tag, msg):
 
 def write_text(p: Path, text: str):
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding="utf-8", newline="\n")
+    with open(p, "w", encoding="utf-8", newline="\n") as f:  # Path.write_text has no newline= before Python 3.10
+        f.write(text)
 
 
 def render_rules(root: Path, cfg: dict) -> str:
@@ -88,12 +92,18 @@ def link(src: Path, dst: Path):
             return "ok"
         return "exists-not-link"
     dst.parent.mkdir(parents=True, exist_ok=True)
+    if not WINDOWS:
+        try:
+            os.symlink(src, dst, target_is_directory=True)
+        except OSError as e:
+            return f"failed: {e}"
+        return "linked"
     r = subprocess.run(["cmd", "/c", "mklink", "/J", str(dst), str(src)], capture_output=True, text=True)
     return "linked" if r.returncode == 0 else f"failed: {r.stderr.strip() or r.stdout.strip()}"
 
 
 def hook_cmd(root: Path, sub: str) -> str:
-    return f'python "{HOOK}" --project "{root}" {sub}'
+    return f'{PYTHON} "{HOOK}" --project "{root}" {sub}'
 
 
 def merge_hooks(root: Path) -> str:
@@ -197,7 +207,8 @@ def cmd_init(a):
     for n in names:
         say("skill", f"{n}: {link(SKILLS_SRC / n, root / '.claude' / 'skills' / n)}")
     say("hooks", merge_hooks(root))
-    ex = [cfg["files"]["sessions"], RULES_REL, "CLAUDE.local.md"] + [f".claude/skills/{n}" for n in names]
+    # settings.local.json holds absolute paths of this machine in its hook commands
+    ex = [cfg["files"]["sessions"], RULES_REL, "CLAUDE.local.md", ".claude/settings.local.json"] + [f".claude/skills/{n}" for n in names]
     say("git", f".git/info/exclude {exclude(root, ex)}")
     register(root)
     say("next", "open a new session: the SessionStart hook registers it; CLAUDE.md stays yours.")
@@ -236,7 +247,8 @@ def cmd_unlink(a):
     for n in SKILLS[3]:
         d = root / ".claude" / "skills" / n
         if is_junction(d):
-            os.rmdir(d)  # removes the junction only, never the kit
+            # removes the link only, never the kit: a symlink is unlinked, a junction is an empty-dir removal
+            os.unlink(d) if d.is_symlink() else os.rmdir(d)
             say("skill", f"{n} unlinked")
     remove_hooks(root)
     say("hooks", "removed")
