@@ -2,6 +2,7 @@
 
 把 capp-career-agent 在 2026-09-05 → 09-17 摸出来的多 session 协作流程，抽成可以装进任意项目的通用版本。
 方法论、效果评估和已知失效模式见 Vault `Tools/Multi-Session-Control-Tower.md`。本 README 只讲怎么装、装了什么。
+10-20 之后 CAPP 的用法变化（上下文线 hook、/clear 复用窗口、常驻岗、先查后改、逐字定提示词、节点制跑批、`/req-review` 等）与 kit 的对照见 `CAPP-practice-2026-12.md`。
 
 ## 先定级，别默认上最重的
 
@@ -38,6 +39,7 @@ python ~/Documents/claude-design/scripts/tower/tower_init.py unlink --project <�
 | `sessions_hook.py` | SessionStart 登记并打印 SESSIONS 表、任务摘要、代码仓 worktree 和 CLAUDE.md 预算警告；PreToolUse 拦截写别人独占的文件，以及非 ✓ session 改 CLAUDE.md；SessionEnd 删行。hook 出错一律放行 |
 | `ctx_usage.py` | 从 transcript 的 usage 字段读 session 真实上下文，不靠自估 |
 | `ctx_scan.py` | 全项目扫一遍：各 session 峰值、干活 session 过 200k / 300k / 400k 的个数、第一次改源码时的上下文（摸代码成本）、单个 session 的上下文构成（`--detail`） |
+| `ctx_guard.py` | PostToolUse hook：session 真实上下文过收尾线 / 硬切线时各提醒一次（注入约 50 tokens，不阻断）；控制塔按 SESSIONS.md 识别、用塔的线。用户级 `settings.json` 里按 `--slug` 只对指定项目生效（2026-10-27 起 CAPP） |
 | `tower_common.py` | 找项目根、读配置（`--project` > `TOWER_PROJECT` > 从当前目录向上找 tower.json） |
 | `templates/` | tower.json 示例、规则片段（L2 主体 + L3 附加）、各正本模板 |
 

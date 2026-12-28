@@ -2,6 +2,11 @@
 
 简单版更新记录：每条写"加了什么、解决什么问题、怎么用"。
 
+## 2026-12-28 — CAPP 用法更新明细 + ctx_guard.py 入库
+
+`scripts/tower/CAPP-practice-2026-12.md`：kit 抽出（09-19）之后 CAPP 在 PC 上的用法变化，含十条总结、kit 与 CAPP 现状对照表、分主题明细、试过改掉的做法、给 Mac 的取用建议。CAPP 母本仓没有远端，关键规则原话摘在文中。
+`scripts/tower/ctx_guard.py`：PostToolUse hook，session 实测上下文过收尾线 / 硬切线各提醒一次，不阻断；CAPP 自 10-27 在用，此前只在 PC 本地未提交。
+
 ## 2026-09-19 — 多 session 协作起步包（scripts/tower + skills/tower）
 
 把 capp-career-agent 的多 session 协作流程抽成通用版本，任何项目一条命令就能接入：
